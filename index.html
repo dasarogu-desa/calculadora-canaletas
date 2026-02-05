@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Canaletas y Cableado UTP</title>
+    
+    <style>
+        /* Estilos generales y de la raíz */
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #007bff;
+            --background-color: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color: #333;
+            --border-color: #ddd;
+            --success-color: #28a745;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor principal de la calculadora */
+        .calculator-container {
+            background-color: var(--card-background);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        /* Estilo para los grupos de formulario */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        /* Estilo para los campos de entrada y selección */
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        /* Estilo del botón de cálculo */
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Área de resultados */
+        #results {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e9f7ef;
+            border-left: 5px solid var(--success-color);
+            border-radius: 8px;
+            display: none; /* Oculto por defecto */
+        }
+
+        #results h2 {
+            margin-top: 0;
+            color: var(--success-color);
+        }
+
+        #results p {
+            margin: 10px 0 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        
+        #results strong {
+            color: var(--primary-color);
+        }
+
+        /* Adaptabilidad para dispositivos móviles */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .calculator-container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h1>Calculadora de Canaletas y Cables UTP 🛠️</h1>
+        <form id="cable-calculator-form" onsubmit="return false;">
+            
+            <div class="form-group">
+                <label for="metraje">Metraje total (en metros)</label>
+                <input type="number" id="metraje" placeholder="Ej: 50" min="0" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="num-cables">Número de cables UTP</label>
+                <input type="number" id="num-cables" placeholder="Ej: 12" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cable-cat">Categoría del cable UTP</label>
+                <select id="cable-cat">
+                    <option value="cat5e">Cat 5e</option>
+                    <option value="cat6" selected>Cat 6</option>
+                </select>
+            </div>
+
+            <button type="button" onclick="calculate()">Calcular</button>
+            
+        </form>
+        
+        <div id="results">
+            <h2>Resultados del Cálculo:</h2>
+            <p id="result-canaletas"></p>
+            <p id="result-medida"></p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Realiza los cálculos y muestra los resultados en la interfaz.
+         */
+        function calculate() {
+            // --- 1. OBTENER DATOS DE ENTRADA ---
+            const metraje = parseFloat(document.getElementById('metraje').value);
+            const numCables = parseInt(document.getElementById('num-cables').value, 10);
+            const categoriaCable = document.getElementById('cable-cat').value;
+
+            // --- 2. VALIDACIÓN DE DATOS ---
+            if (isNaN(metraje) || metraje <= 0 || isNaN(numCables) || numCables <= 0) {
+                alert("Por favor, ingrese valores válidos y mayores a cero en todos los campos.");
+                return;
+            }
+
+            // --- 3. DEFINICIÓN DE CONSTANTES Y DATOS TÉCNICOS ---
+
+            // Longitud estándar de una canaleta en metros (común en Perú)
+            const LONGITUD_CANALETA = 2.0; 
+
+            // Diámetro exterior promedio de los cables en milímetros (mm)
+            const DIAMETROS_CABLE = {
+                'cat5e': 5.2, // Diámetro típico para Cat 5e
+                'cat6': 6.5   // Diámetro típico para Cat 6
+            };
+            
+            // Factor de ocupación recomendado (40%). No se debe llenar la canaleta al 100%.
+            const FACTOR_OCUPACION = 0.40;
+
+            // Lista de canaletas comerciales (dimensiones externas en mm)
+            // Se asume un grosor de pared de 1mm para calcular las dimensiones internas.
+            const CANALETAS_DISPONIBLES = [
+                { nominal: '20x12 mm', interno_ancho: 18, interno_alto: 10 },
+                { nominal: '25x25 mm', interno_ancho: 23, interno_alto: 23 },
+                { nominal: '40x25 mm', interno_ancho: 38, interno_alto: 23 },
+                { nominal: '50x25 mm', interno_ancho: 48, interno_alto: 23 },
+                { nominal: '50x50 mm', interno_ancho: 48, interno_alto: 48 },
+                { nominal: '60x40 mm', interno_ancho: 58, interno_alto: 38 },
+                { nominal: '100x40 mm', interno_ancho: 98, interno_alto: 38 },
+                { nominal: '100x60 mm', interno_ancho: 98, interno_alto: 58 }
+            ];
+
+            // --- 4. CÁLCULOS ---
+
+            // 4.1. Cálculo del número de canaletas
+            const numCanaletas = Math.ceil(metraje / LONGITUD_CANALETA);
+
+            // 4.2. Cálculo de la medida de la canaleta
+            const diametroSeleccionado = DIAMETROS_CABLE[categoriaCable];
+            const radio = diametroSeleccionado / 2;
+            const areaUnCable = Math.PI * Math.pow(radio, 2);
+            const areaTotalCables = numCables * areaUnCable;
+            const areaMinimaRequerida = areaTotalCables / FACTOR_OCUPACION;
+
+            let medidaRecomendada = "No se encontró una canaleta adecuada para esa cantidad de cables.";
+
+            for (const canaleta of CANALETAS_DISPONIBLES) {
+                const areaInternaCanaleta = canaleta.interno_ancho * canaleta.interno_alto;
+                if (areaInternaCanaleta >= areaMinimaRequerida) {
+                    medidaRecomendada = `Se recomienda usar una canaleta de <strong>${canaleta.nominal}</strong>.`;
+                    break; // Se encontró la primera canaleta adecuada, se detiene la búsqueda.
+                }
+            }
+
+            // --- 5. MOSTRAR RESULTADOS ---
+            const resultsDiv = document.getElementById('results');
+            const resultCanaletasP = document.getElementById('result-canaletas');
+            const resultMedidaP = document.getElementById('result-medida');
+
+            resultCanaletasP.innerHTML = `Número de canaletas a usar: <strong>${numCanaletas}</strong> (de ${LONGITUD_CANALETA} mts cada una).`;
+            resultMedidaP.innerHTML = medidaRecomendada;
+            
+            resultsDiv.style.display = 'block'; // Muestra el bloque de resultados
+        }
+    </script>
+
+</body>
+</html>
